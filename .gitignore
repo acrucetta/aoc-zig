@@ -1,0 +1,26 @@
+# Zig build artifacts
+zig-out/
+zig-cache/
+.zig-cache/
+
+# Zig installation (local copy)
+zig-macos-*/
+zig-linux-*/
+zig-windows-*/
+*.tar.xz
+*.zip
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Session/temporary files
+*.log
+
