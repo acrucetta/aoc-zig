@@ -18,11 +18,35 @@ pub fn solve(allocator: std.mem.Allocator) !void {
 }
 
 fn solvePart1(allocator: std.mem.Allocator, input: []const u8) !i64 {
-    _ = allocator;
-    _ = input;
+    var list1 = std.array_list.Managed(i32).init(allocator);
+    var list2 = std.array_list.Managed(i32).init(allocator);
+    defer list1.deinit();
+    defer list2.deinit();
 
-    // Your solution here
-    return 0;
+    var lines = std.mem.tokenizeAny(u8, input, "\n");
+    while (lines.next()) |line| {
+        var nums = std.mem.tokenizeAny(u8, line, " ");
+        if (nums.next()) |n1_str| {
+            const n1 = try std.fmt.parseInt(i32, n1_str, 10);
+            try list1.append(n1);
+        }
+        if (nums.next()) |n2_str| {
+            const n2 = try std.fmt.parseInt(i32, n2_str, 10);
+            try list2.append(n2);
+        }
+    }
+
+    std.debug.print("List 1 length {d}\n", .{list1.items.len});
+    std.debug.print("List 2 length {d}\n", .{list2.items.len});
+
+    std.mem.sort(i32, list1.items, {}, std.sort.asc(i32));
+    std.mem.sort(i32, list2.items, {}, std.sort.asc(i32));
+
+    var sum: u32 = 0;
+    for (list1.items, list2.items) |v1, v2| {
+        sum += @abs(v2 - v1);
+    }
+    return sum;
 }
 
 fn solvePart2(allocator: std.mem.Allocator, input: []const u8) !i64 {
