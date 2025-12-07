@@ -1,0 +1,1 @@
+https://ziggit.dev/t/aoc-2024-day-1/7100

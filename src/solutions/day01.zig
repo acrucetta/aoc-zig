@@ -1,4 +1,5 @@
 const std = @import("std");
+const utils = @import("utils");
 
 pub fn solve(allocator: std.mem.Allocator) !void {
     // Read your input file
@@ -17,48 +18,79 @@ pub fn solve(allocator: std.mem.Allocator) !void {
     std.debug.print("Part 2: {d}\n", .{part2});
 }
 
-fn solvePart1(allocator: std.mem.Allocator, input: []const u8) !i64 {
-    var list1 = std.array_list.Managed(i32).init(allocator);
-    var list2 = std.array_list.Managed(i32).init(allocator);
-    defer list1.deinit();
-    defer list2.deinit();
+// A rotation starts with an L or R which indicates whether the
+// rotation should be to the left (toward lower numbers) or to the right (toward higher numbers).
+// Then, the rotation has a distance value which indicates how many clicks the dial should be rotated
+// in that direction.
+// The dial starts by pointing at 50.
+// The actual password is the number of times the dial is left pointing at 0
+// after any rotation in the sequence.
 
-    var lines = std.mem.tokenizeAny(u8, input, "\n");
+fn solvePart1(allocator: std.mem.Allocator, input: []const u8) !u64 {
+    _ = allocator;
+    var lines = utils.iterLines(input);
+    var res: u64 = 0;
+    var loc: i64 = 50;
     while (lines.next()) |line| {
-        var nums = std.mem.tokenizeAny(u8, line, " ");
-        if (nums.next()) |n1_str| {
-            const n1 = try std.fmt.parseInt(i32, n1_str, 10);
-            try list1.append(n1);
+        const direction = line[0];
+        const number_str = line[1..];
+        const clicks = try utils.parseInt(number_str);
+        switch (direction) {
+            'L' => {
+                loc -= clicks;
+                loc = @mod(loc, 100);
+            },
+            'R' => {
+                loc += clicks;
+                loc = @mod(loc, 100);
+            },
+            else => {},
         }
-        if (nums.next()) |n2_str| {
-            const n2 = try std.fmt.parseInt(i32, n2_str, 10);
-            try list2.append(n2);
+        if (loc == 0) {
+            res += 1;
         }
     }
-
-    std.debug.print("List 1 length {d}\n", .{list1.items.len});
-    std.debug.print("List 2 length {d}\n", .{list2.items.len});
-
-    std.mem.sort(i32, list1.items, {}, std.sort.asc(i32));
-    std.mem.sort(i32, list2.items, {}, std.sort.asc(i32));
-
-    var sum: u32 = 0;
-    for (list1.items, list2.items) |v1, v2| {
-        sum += @abs(v2 - v1);
-    }
-    return sum;
+    return res;
 }
 
-fn solvePart2(allocator: std.mem.Allocator, input: []const u8) !i64 {
+fn solvePart2(allocator: std.mem.Allocator, input: []const u8) !u64 {
     _ = allocator;
-    _ = input;
-
-    // Your solution here
-    return 0;
+    var lines = utils.iterLines(input);
+    var res: u64 = 0;
+    var pos: i64 = 50;
+    while (lines.next()) |line| {
+        std.debug.print("\nCurrent location: {d}\n", .{pos});
+        const direction = line[0];
+        const number_str = line[1..];
+        const clicks = try utils.parseInt(number_str);
+        std.debug.print("Clicks: {d}; Direction: {c}\n", .{ clicks, direction });
+        switch (direction) {
+            'L' => {
+                const new_pos = pos - clicks;
+                const zeros: i64 = @divFloor(new_pos, 100) - @divFloor(pos, 100);
+                pos = @mod(new_pos, 100);
+                res += @intCast(@abs(zeros));
+            },
+            'R' => {
+                const new_pos = pos + clicks;
+                const zeros: i64 = @divFloor(new_pos, 100) - @divFloor(pos, 100);
+                pos = @mod(new_pos, 100);
+                res += @intCast(@abs(zeros));
+            },
+            else => {},
+        }
+    }
+    return res;
 }
 
 test "part 1 example" {
-    const input = "example input";
+    const input = @embedFile("test_inputs/day01_test.txt");
     const result = try solvePart1(std.testing.allocator, input);
-    try std.testing.expectEqual(@as(i64, 0), result);
+    try std.testing.expectEqual(@as(u64, 3), result);
+}
+
+test "part 2 example" {
+    const input = @embedFile("test_inputs/day01_test.txt");
+    const result = try solvePart2(std.testing.allocator, input);
+    try std.testing.expectEqual(@as(u64, 6), result);
 }

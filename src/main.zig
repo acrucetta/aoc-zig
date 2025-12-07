@@ -2,6 +2,10 @@ const std = @import("std");
 
 // Import your solutions here
 const day01 = @import("solutions/day01.zig");
+const day02 = @import("solutions/day02.zig");
+const day03 = @import("solutions/day03.zig");
+const day04 = @import("solutions/day04.zig");
+const day05 = @import("solutions/day05.zig");
 
 pub fn main() !void {
     var gpa = std.heap.GeneralPurposeAllocator(.{}){};
@@ -21,6 +25,10 @@ pub fn main() !void {
 
     switch (day) {
         1 => try day01.solve(allocator),
+        2 => try day02.solve(allocator),
+        3 => try day03.solve(allocator),
+        4 => try day04.solve(allocator),
+        5 => try day05.solve(allocator),
         else => std.debug.print("Day {d} not implemented yet\n", .{day}),
     }
 }
